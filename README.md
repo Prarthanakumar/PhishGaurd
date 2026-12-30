@@ -1,41 +1,48 @@
-# PhishGuard
+# 🛡️ PhishGuard
 
-PhishGuard is a Streamlit application with two separate features:
+**Check URLs for common phishing patterns and compare deep-learning classifiers in one Streamlit app.**
 
-- A rule-based URL checker that flags common phishing patterns in a URL.
-- A dashboard for exploring a dataset and comparing four deep-learning classifiers.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB) ![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B) ![PyTorch](https://img.shields.io/badge/PyTorch-models-EE4C2C)
 
-The URL checker does **not** use the benchmark's trained models. It analyzes the URL text only; it does not visit the website or check live reputation.
+[Features](#-features) · [Workflow](#-workflow) · [Quick start](#-quick-start) · [Training](#-training) · [Limitations](#-limitations)
 
-## Project structure
+> [!IMPORTANT]
+> The URL checker is **rule-based** and does not use the trained models. It reads only the URL text and never visits the website.
 
-The application files are in the `PhishGuard/` subfolder:
+## ✨ Features
 
-```text
-repository-root/
-├── README.md
-└── PhishGuard/
-    ├── comparison_results/       # Saved metrics and charts
-    ├── dataset_full.csv          # Input dataset
-    ├── phishing_dl_comparison.py # Training and evaluation script
-    ├── requirements.txt
-    ├── streamlit_app.py          # Streamlit dashboard
-    └── url_analysis.py           # Rule-based URL checker
+| Feature | What it does |
+|---|---|
+| 🔗 URL checker | Gives a heuristic risk score and the patterns behind it |
+| 📊 Model dashboard | Compares four deep-learning classifiers using saved metrics and charts |
+| 🗂️ Dataset explorer | Shows target distribution, feature summary and sample records |
+
+## 🔄 Workflow
+
+```mermaid
+flowchart TD
+    U([👤 User]) --> APP[Streamlit app]
+
+    subgraph CHECK[URL check]
+        A[Enter URL] --> B[Apply pattern rules] --> C[Risk score and reasons]
+    end
+
+    subgraph BENCH[Model benchmark]
+        D[(dataset_full.csv)] --> E[Drop missing values]
+        E --> F[Stratified train, validation, test split]
+        F --> G[Train and evaluate 4 models]
+        G --> H[Saved metrics and charts]
+    end
+
+    APP --> A
+    APP --> H
 ```
 
-## Requirements
+## 🚀 Quick start
 
-- Python 3.10 or newer
-- The packages listed in `PhishGuard/requirements.txt`
-- `PhishGuard/dataset_full.csv` for dataset details and model training
+**Requires:** Python 3.10 or newer. Run these from the repository root.
 
-The training script uses CUDA when it is available to PyTorch; otherwise, it runs on the CPU.
-
-## Install and run
-
-Open a terminal at the repository root, then follow the instructions for your platform.
-
-### Linux or macOS
+**Linux / macOS**
 
 ```bash
 cd PhishGuard
@@ -46,7 +53,7 @@ python -m pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-### Windows (PowerShell)
+**Windows (PowerShell)**
 
 ```powershell
 cd PhishGuard
@@ -57,32 +64,55 @@ python -m pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-Streamlit prints a local address, usually `http://localhost:8501`. Open it in a browser to use the app.
+Then open the address Streamlit prints, usually `http://localhost:8501`.
 
-## Dashboard
+## 🧭 Dashboard pages
 
-Choose a page from the sidebar:
+| Page | Shows |
+|---|---|
+| **Check a URL** | Risk score and contributing URL patterns |
+| **Overview** | Saved metric summary, plus dataset dimensions if the dataset is present |
+| **Model comparison** | Evaluation metrics for the four classifiers |
+| **Dataset** | Target distribution, features and samples (needs `dataset_full.csv`) |
+| **Charts** | Saved evaluation charts |
 
-- **Check a URL** — displays a heuristic risk score and the URL patterns that contributed to it.
-- **Overview** — summarizes saved model metrics and shows the dataset dimensions when the dataset is available.
-- **Model comparison** — displays saved evaluation metrics for the four classifiers.
-- **Dataset** — shows the target distribution, feature summary, and sample records. Requires `dataset_full.csv`.
-- **Charts** — displays the saved evaluation charts.
+## 🧠 Training
 
-### URL-check limitations
-
-The checker scores URL patterns; its score is **not a probability**. It does not open the link, query reputation services, or use a trained model. A low score does not guarantee that a site is safe.
-
-## Training the models
-
-Starting the Streamlit app does **not** train models. To train, click **Run all four models** in the sidebar, or run the script directly from the `PhishGuard/` directory:
+Starting the app does **not** train models. Click **Run all four models** in the sidebar, or run this inside `PhishGuard/`:
 
 ```bash
 python phishing_dl_comparison.py
 ```
 
-Each run trains all four models from scratch and regenerates `comparison_results/metrics.json` and the evaluation charts. It does not save model weights for use in URL predictions. Training may take several minutes, particularly on a CPU.
+- All four models train from scratch, and metrics and charts in `comparison_results/` are regenerated.
+- Model weights are not saved for URL predictions.
+- CUDA is used if available; otherwise training runs on CPU and may take several minutes.
 
-## Dataset format
+## 📄 Dataset format
 
-Place `dataset_full.csv` in the `PhishGuard/` directory, beside `streamlit_app.py`. The current training script expects a binary `phishing` target column and 111 numeric input features. It drops rows with missing values and uses stratified training, validation, and test splits.
+Place `dataset_full.csv` in `PhishGuard/`. It needs:
+
+- A binary `phishing` target column
+- 111 numeric input features
+
+Rows with missing values are dropped.
+
+## 📁 Project structure
+
+```text
+repository-root/
+├── README.md
+└── PhishGuard/
+    ├── comparison_results/        # Saved metrics and charts
+    ├── dataset_full.csv           # Input dataset
+    ├── phishing_dl_comparison.py  # Training and evaluation
+    ├── requirements.txt
+    ├── streamlit_app.py           # Dashboard
+    └── url_analysis.py            # Rule-based URL checker
+```
+
+## ⚠️ Limitations
+
+- The URL score is **not a probability**.
+- No reputation or live checks are performed.
+- A low score does not guarantee a site is safe.
